@@ -315,6 +315,7 @@ const formHTML = id => `
   <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <label for="${id}-name">Họ và tên<input id="${id}-name" name="name" autocomplete="name" required></label>
   <label for="${id}-phone">Số điện thoại<input id="${id}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+  <label for="${id}-email">Email (không bắt buộc)<input id="${id}-email" name="email" type="email" inputmode="email" autocomplete="email"></label>
   <div class="row2">
     <label for="${id}-unit">Loại căn quan tâm<select id="${id}-unit" name="unit">
       <option>Chưa chọn</option>${units.map(u => `<option>${u.name}</option>`).join("")}</select></label>
@@ -342,10 +343,12 @@ for (const id of ["f1","f2"]) {
     const phone = (d.phone || "").replace(/[\s.-]/g, "");
     if (!d.name || !d.name.trim()) return show("err", "Vui lòng nhập họ tên.");
     if (!/^(0|\+?84)\d{9}$/.test(phone)) return show("err", "Số điện thoại chưa đúng, ví dụ 0901234567.");
+    const email = (d.email || "").trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show("err", "Email chưa đúng, ví dụ ten@gmail.com.");
     if (!f.querySelector("[name=consent]").checked) return show("err", "Vui lòng tick đồng ý để chúng tôi liên hệ.");
     if (!C.sheetUrl) return show("info", "Bản xem trước: form chưa được kết nối Google Sheet nên thông tin chưa được gửi.");
     const btn = f.querySelector("button"); btn.disabled = true; btn.textContent = "Đang gửi…";
-    const body = new URLSearchParams({name:d.name.trim(), phone, unit:d.unit || "", plan:d.plan || "", time:d.time || "", note:d.note || "", source, page:id === "f1" ? "Form đầu trang" : "Form cuối trang"});
+    const body = new URLSearchParams({name:d.name.trim(), phone, email, unit:d.unit || "", plan:d.plan || "", time:d.time || "", note:d.note || "", source, page:id === "f1" ? "Form đầu trang" : "Form cuối trang"});
     const fail = () => show("err", "Chưa gửi được, vui lòng thử lại" + (C.phone ? " hoặc gọi " + C.phone + "." : "."));
     const done = () => { btn.disabled = false; btn.textContent = "Gửi đăng ký"; };
     const cb = "gcp_cb_" + Date.now();

@@ -7,7 +7,7 @@ const SHEET_NAME = 'Leads';
 const NOTIFY_EMAIL = '';   // Điền email nhận thông báo lead mới, để trống nếu không cần
 
 const HEADERS = ['Thời gian', 'Họ tên', 'Số điện thoại', 'Loại căn', 'Phương án thanh toán',
-  'Thời gian liên hệ', 'Ghi chú', 'Nguồn', 'Vị trí form', 'Mức độ', 'Trạng thái', 'Sale phụ trách', 'Ghi chú chăm sóc'];
+  'Thời gian liên hệ', 'Ghi chú', 'Nguồn', 'Vị trí form', 'Mức độ', 'Trạng thái', 'Sale phụ trách', 'Ghi chú chăm sóc', 'Email'];
 
 function getSheet_() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -44,7 +44,7 @@ function saveLead_(p) {
     }
     const hot = p.unit && p.unit !== 'Chưa chọn' && p.plan && p.plan !== 'Chưa chọn';
     sh.appendRow([new Date(), clean_(p.name), "'" + phone, clean_(p.unit), clean_(p.plan), clean_(p.time),
-      clean_(p.note), clean_(p.source), clean_(p.page), hot ? 'Ấm' : 'Lạnh', 'Mới', '', '']);
+      clean_(p.note), clean_(p.source), clean_(p.page), hot ? 'Ấm' : 'Lạnh', 'Mới', '', '', clean_(p.email)]);
   } finally {
     lock.releaseLock();
   }
