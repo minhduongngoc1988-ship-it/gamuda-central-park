@@ -346,13 +346,23 @@ for (const id of ["f1","f2"]) {
     if (!C.sheetUrl) return show("info", "Bản xem trước: form chưa được kết nối Google Sheet nên thông tin chưa được gửi.");
     const btn = f.querySelector("button"); btn.disabled = true; btn.textContent = "Đang gửi…";
     const body = new URLSearchParams({name:d.name.trim(), phone, unit:d.unit || "", plan:d.plan || "", time:d.time || "", note:d.note || "", source, page:id === "f1" ? "Form đầu trang" : "Form cuối trang"});
-    try {
-      await fetch(C.sheetUrl, {method:"POST", mode:"no-cors", body});
-      f.reset(); show("ok", "Đã nhận thông tin. Tư vấn viên sẽ liên hệ bạn sớm.");
-    } catch (err) {
-      show("err", "Chưa gửi được, vui lòng thử lại" + (C.phone ? " hoặc gọi " + C.phone + "." : "."));
-    }
-    btn.disabled = false; btn.textContent = "Gửi đăng ký";
+    const fail = () => show("err", "Chưa gửi được, vui lòng thử lại" + (C.phone ? " hoặc gọi " + C.phone + "." : "."));
+    const done = () => { btn.disabled = false; btn.textContent = "Gửi đăng ký"; };
+    const cb = "gcp_cb_" + Date.now();
+    const s = document.createElement("script");
+    const timer = setTimeout(() => { cleanup(); fail(); done(); }, 15000);
+    const cleanup = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
+    window[cb] = res => {
+      cleanup(); done();
+      const st = res && res.status;
+      if (st === "ok" || st === "duplicate") { f.reset(); show("ok", st === "ok" ? "Đã nhận thông tin. Tư vấn viên sẽ liên hệ bạn sớm." : "Số điện thoại này đã đăng ký hôm nay, tư vấn viên sẽ liên hệ bạn sớm."); }
+      else if (st === "invalid") show("err", "Thông tin chưa hợp lệ, vui lòng kiểm tra họ tên và số điện thoại.");
+      else fail();
+    };
+    s.onerror = () => { cleanup(); fail(); done(); };
+    body.set("callback", cb);
+    s.src = C.sheetUrl + "?" + body.toString();
+    document.body.appendChild(s);
   });
 }
 
